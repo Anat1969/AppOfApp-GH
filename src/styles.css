@@ -991,3 +991,12 @@ mark.hl { color: var(--ink); font-weight: 600; padding: 0 2px; background: linea
   .mag { grid-template-columns: minmax(0, 1fr); }
   .mag-latest { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Phone (Anat, 2026-11-30: "האפליקציה בנייד לא עובדת יפה - קישורים לאפליקציות, קו שחור על המסך"): on a phone the section bar
+   and the section headers no longer stick. Stuck, they took about 260px of a 844px screen, drew a black rule across the
+   page and covered the app cards and their links. The drawing-sheet stamp is hidden there too, since it sits over text. */
+@media (max-width: 700px) {
+  .sec-bar { position: static; box-shadow: none; }
+  .sec-section > .band-head { position: static; }
+  .sheet-stamp { display: none; }
+}
