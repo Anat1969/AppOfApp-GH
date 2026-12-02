@@ -1,0 +1,19 @@
+# בדיקת חיבור של כל האפליקציות בתיק: רישום עם כתובת חיה, וכפתור הלוגו A&I באתר החי.
+# אפליקציה שהייתה מחוברת ונותקה מכשילה את הבדיקה. הדוח המלא בסיכום של כל הרצה.
+# לא פורס דבר ולא נוגע במכסת Vercel. רץ בכל יום שני, אחרי דחיפה ל-main, ולפי דרישה.
+name: links
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/check-links.mjs', 'scripts/connected.json', '.github/workflows/links.yml']
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/check-links.mjs

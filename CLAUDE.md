@@ -446,6 +446,13 @@ site meta: `supabase/migrations/20261026_aoa_fill_texts.sql`.
 - WHERE AM I (Anat, 2026-10-27, chose "ב + ג"): the portfolio is framed like a drawing sheet (double border around the
   screen) with a title stamp at the bottom left ("תיק האפליקציות", the current view or sheet number, "A&I · אד׳ ענת
   שטיבלמן"), under a dark blue top bar with an amber line. Only the portfolio has these; do not copy them into the apps.
+- CONNECTION CHECK (Anat, 2026-12-02, approved recommendation): `node scripts/check-links.mjs` checks every app in
+  `aoa_apps` in both directions: a live address that answers, and the A&I logo button loaded and placed on the live
+  site. Ratchet: the apps that are connected are listed in `scripts/connected.json`; one of them losing the connection
+  fails the check, an app not yet connected is only reported. After connecting a new app run it with `--update`.
+  `.github/workflows/links.yml` runs it every Monday and writes the full table to the run summary. No deploy, no quota.
+  First run (2026-12-02): 89 of 177 connected, 59 with no address, 21 without the logo button, 3 load the file but
+  do not place the button, 4 with a broken address (localhost, file://, Lovable preview behind login, no https).
 - Square buttons, chips and fields (anat-app-builder), including the shared A&I button.
 - OWNER AND LOGO (Anat, 2026-10-27): every app is either the municipality's or hers. `data.owner = "ashdod"` marks the
   39 municipal apps she ticked (the rest are hers). Municipal apps use `<ai-menu brand="ashdod">`, which shows the Ashdod

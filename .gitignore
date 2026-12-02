@@ -5,3 +5,4 @@ dist
 test-results
 tests/shots
 *.tsbuildinfo
+scripts/links-report.md
