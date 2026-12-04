@@ -7,7 +7,7 @@ import { MagazineFor } from './Magazine';
 import FacetTags from './FacetTags';
 import AppCard from './AppCard';
 import { copyShare, shareUrl } from '../lib/share';
-import { activityOf, addressKey, clean, fmtDate, platformOf, siteUrl, stripArrows, withProtocol, createdOf } from '../lib/format';
+import { activityOf, addressKey, clean, repoOf, repoPatch, fmtDate, platformOf, siteUrl, stripArrows, withProtocol, createdOf } from '../lib/format';
 import { edit, uploadImage } from '../lib/supabase';
 import CoverFrame from './CoverFrame';
 import RichText from './RichText';
@@ -320,6 +320,10 @@ export default function AppPage({ app, sheet, apps, sheets, facets, go, seq, onB
               {sameLink.length > 0 && (
                 <span className="link-warn">הכתובת הזו כבר שמורה אצל: {sameLink.map((x) => x.name).join(', ')}. השינוי לא יישמר: לכל כתובת אפליקציה אחת.</span>
               )}
+            </label>
+            <label>
+              <span className="mono">ריפו</span>
+              <input dir="ltr" value={repoOf(app)} onChange={(e) => set(repoPatch(e.target.value))} placeholder="שם הריפו ב-GitHub" />
             </label>
             {LINKS.map((l) => (
               <div key={String(l.url)} className="pair">

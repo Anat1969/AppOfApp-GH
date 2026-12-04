@@ -45,6 +45,19 @@ export function addressKey(app: Pick<AppData, 'previewUrl' | 'websiteUrl' | 'edi
   return (siteUrl(app) ?? '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[/#?]+$/, '');
 }
 
+/** The repository name, from `repo` or else from the GitHub address. */
+export function repoOf(app: Pick<AppData, 'repo' | 'githubUrl'>): string {
+  return app.repo?.trim() || (app.githubUrl ?? '').match(/github\.com\/[^/]+\/([^/#?\s]+)/i)?.[1]?.replace(/\.git$/, '') || '';
+}
+
+/** A repo typed as a name or as an address sets both fields, so the two never disagree. */
+export function repoPatch(value: string): Pick<AppData, 'repo' | 'githubUrl'> {
+  const v = value.trim();
+  if (!v) return { repo: '', githubUrl: '' };
+  const name = repoOf({ githubUrl: v }) || v.replace(/^.*\//, '');
+  return { repo: name, githubUrl: /^https?:\/\//.test(v) ? v : `https://github.com/Anat1969/${name}` };
+}
+
 export function platformOf(url?: string): string {
   if (!url) return '';
   const u = url.toLowerCase();
