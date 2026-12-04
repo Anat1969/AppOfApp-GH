@@ -20,7 +20,7 @@ export async function edit<T = Record<string, unknown>>(action: string, payload:
     body: JSON.stringify({ action, ...payload }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error ?? `שגיאה ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(data?.error ?? `שגיאה ${res.status}`), { status: res.status });
   return data as T;
 }
 

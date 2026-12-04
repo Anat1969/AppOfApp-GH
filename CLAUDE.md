@@ -485,4 +485,13 @@ site meta: `supabase/migrations/20261026_aoa_fill_texts.sql`.
   the current issue's cover, its contents, the three newest articles), and on the page of an app that writes articles
   (`MAG_SOURCE`: תרבות וגילוי, מהות, מהמרחב הפנימי) a block of its articles that open in the magazine. No magazine content or
   engine lives here; it reads the `mag_` tables. A new writing app gets a line in `MAG_SOURCE`.
+- ONE APP PER ADDRESS (Anat, 2026-12-04: "לא יתכן שיהיו שמורים אצלך 2 אפליקציות אותו דבר עם כתובת זהה. תבדוק תמיד מי
+  חדשה כדי לבטל את הכפילות"): two records never share an address (`addressKey()` in `src/lib/format.ts`: the site
+  address without protocol, www and trailing slash). `aoa-edit` save_app refuses a new app or a changed address that another
+  app holds (409 with that app's name); the add form refuses before sending; the table and app page do not retry a 409, they
+  return to the saved version. `scripts/check-links.mjs` fails on a duplicate. When one is found: the NEWER record is
+  cancelled (to `aoa_trash`), the older one keeps its id and takes only the fields it lacked, and a line goes to its log.
+  But first check that it is really the same app: when two different apps share an address, the one carrying the other's
+  address is fixed, not deleted. First cleanup (2026-12-04): 9 duplicates moved to the trash (the training app among them),
+  3 wrong addresses fixed (משימות to kadima-three; טיפים and הקדמה לכלי Claude lost a borrowed address, their own is missing).
 - Placeholder text from the old Lovable template ("תאר את...") is treated as empty and never shown.

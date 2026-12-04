@@ -7,7 +7,7 @@ import { MagazineFor } from './Magazine';
 import FacetTags from './FacetTags';
 import AppCard from './AppCard';
 import { copyShare, shareUrl } from '../lib/share';
-import { activityOf, clean, fmtDate, platformOf, siteUrl, stripArrows, withProtocol, createdOf } from '../lib/format';
+import { activityOf, addressKey, clean, fmtDate, platformOf, siteUrl, stripArrows, withProtocol, createdOf } from '../lib/format';
 import { edit, uploadImage } from '../lib/supabase';
 import CoverFrame from './CoverFrame';
 import RichText from './RichText';
@@ -60,8 +60,8 @@ export default function AppPage({ app, sheet, apps, sheets, facets, go, seq, onB
   const [gen, setGen] = useState<Field | 'all' | null>(null);
   const site = siteUrl(app);
   // Other apps that open the same address: a wrong link pasted or autofilled from another app shows up here.
-  const norm = (u?: string) => (u ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/#]+$/, '');
-  const sameLink = site ? apps.filter((x) => x.id !== app.id && norm(siteUrl(x)) === norm(site)) : [];
+  const key = addressKey(app);
+  const sameLink = key ? apps.filter((x) => x.id !== app.id && addressKey(x) === key) : [];
   const act = actionOf(app.action);
   const domainLabels = (app.domains ?? []).map((d) => facets.find((f) => f.kind === 'domain' && f.value === d)?.label ?? d);
   const near = related(app, apps);
@@ -318,7 +318,7 @@ export default function AppPage({ app, sheet, apps, sheets, facets, go, seq, onB
                 </span>
               )}
               {sameLink.length > 0 && (
-                <span className="link-warn">הכתובת הזו רשומה גם אצל: {sameLink.map((x) => x.name).join(', ')}. ודאי שזו הכתובת של האפליקציה הזו.</span>
+                <span className="link-warn">הכתובת הזו כבר שמורה אצל: {sameLink.map((x) => x.name).join(', ')}. השינוי לא יישמר: לכל כתובת אפליקציה אחת.</span>
               )}
             </label>
             {LINKS.map((l) => (
