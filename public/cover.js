@@ -43,7 +43,10 @@
     box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 18px 40px -18px rgba(23, 25, 28, .35); }
   .art ::slotted(*) { position: absolute; inset: 0; width: 100%; height: 100%; }
   .art svg.gen { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .art video, .art iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; object-fit: contain; }
+  /* Video (Anat, 04.12.2026: "למה סרטון מלבני בתוך ריבוע? מיותר"): the frame takes the film's own shape, no black bars */
+  .art.vid { align-self: center; min-height: 0; overflow: visible; background: none; box-shadow: none; }
+  .art.vid video { display: block; width: 100%; height: auto; background: none; box-shadow: 0 18px 40px -18px rgba(23, 25, 28, .35); }
+  .art.vid iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; }
   .txt { display: grid; align-content: center; gap: clamp(12px, 1.8vh, 22px); min-width: 0; }
   .kicker { display: grid; gap: 2px; font-size: clamp(13px, 1vw, 16px); color: var(--mute); letter-spacing: .03em; margin: 0; }
   .kicker b { color: var(--ink); font-weight: 600; }
@@ -72,7 +75,7 @@
   @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
   @media (max-width: 860px) {
     .cv { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-    .art { min-height: 46vh; }
+    .art:not(.vid) { min-height: 46vh; }
     .txt { align-content: start; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -130,7 +133,7 @@
         : `<video src="${esc(v.src)}" ${v.poster ? `poster="${esc(v.poster)}"` : ''} controls autoplay playsinline></video>`;
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
       <section class="cv" style="${vars}" part="cover" data-cover>
-        <div class="art" part="art" data-art>
+        <div class="art${this.showVideo && hasVideo ? ' vid' : ''}" part="art" data-art>
           ${this.showVideo && hasVideo ? videoHtml : `<slot name="art">${genericArt(p.accent || '#1F4E79')}</slot>`}
         </div>
         <div class="txt" part="text">
