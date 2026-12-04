@@ -36,6 +36,15 @@ export function siteUrl(app: Pick<AppData, 'previewUrl' | 'websiteUrl' | 'editUr
   return undefined;
 }
 
+/**
+ * ONE APP PER ADDRESS (Anat, 2026-12-04: "לא יתכן שיהיו שמורים אצלך 2 אפליקציות אותו דבר עם כתובת זהה"): the key two
+ * records are compared by. Same rule in aoa-edit (save_app refuses a second app on a taken address) and in
+ * scripts/check-links.mjs (a duplicate fails the weekly check).
+ */
+export function addressKey(app: Pick<AppData, 'previewUrl' | 'websiteUrl' | 'editUrl'>): string {
+  return (siteUrl(app) ?? '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[/#?]+$/, '');
+}
+
 export function platformOf(url?: string): string {
   if (!url) return '';
   const u = url.toLowerCase();

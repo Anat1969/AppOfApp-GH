@@ -64,6 +64,8 @@ function siteUrl(app: Record<string, unknown>): string {
   }
   return '';
 }
+/** Same rule as addressKey() in src/lib/format.ts: what two records are compared by. */
+const addressKey = (app: Record<string, unknown>) => siteUrl(app).toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[/#?]+$/, '');
 
 async function homePicture(id: string, site: string): Promise<string> {
   // A site that refuses (401, 404) or sends the visitor to a sign-in page of its host has no home page to show.
@@ -323,6 +325,14 @@ Deno.serve(async (req) => {
         if (!id) return json({ error: 'bad id' }, 400);
         const data = { ...(body.data as object), id };
         const [cur] = await get(`aoa_apps?select=data&id=eq.${id}`);
+        // ONE APP PER ADDRESS (Anat, 2026-12-04: "לא יתכן שיהיו שמורים אצלך 2 אפליקציות אותו דבר עם כתובת זהה"):
+        // a new app, or a changed address, that another app already holds is refused with that app's name.
+        const key = addressKey(data);
+        if (key && (!cur || addressKey(cur.data) !== key)) {
+          const all = (await get('aoa_apps?select=id,data->>name,data->>previewUrl,data->>websiteUrl,data->>editUrl')) as Record<string, string>[];
+          const twin = all.find((a) => a.id !== id && addressKey(a) === key);
+          if (twin) return json({ error: `הכתובת כבר שמורה באפליקציה "${twin.name}". לא נשמרה כפילות: לכל כתובת אפליקציה אחת.`, duplicateOf: twin.id }, 409);
+        }
         if (cur) {
           const [last] = await get(`aoa_app_versions?select=saved_at&app_id=eq.${id}&order=saved_at.desc&limit=1`);
           if (!last || Date.now() - new Date(last.saved_at).getTime() > 600_000) {
