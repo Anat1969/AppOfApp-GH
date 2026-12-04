@@ -494,4 +494,9 @@ site meta: `supabase/migrations/20261026_aoa_fill_texts.sql`.
   But first check that it is really the same app: when two different apps share an address, the one carrying the other's
   address is fixed, not deleted. First cleanup (2026-12-04): 9 duplicates moved to the trash (the training app among them),
   3 wrong addresses fixed (משימות to kadima-three; טיפים and הקדמה לכלי Claude lost a borrowed address, their own is missing).
+- REPO FIELD (Anat, 2026-12-04: "נוסיף שדה ריפו, ולתוכו תכניס את שם הריפו של האפליקציה הרלוונטית"): `data.repo` holds the
+  GitHub repository name; `repoOf()` / `repoPatch()` in `src/lib/format.ts` keep it in step with `githubUrl` (typing a name
+  sets the address, typing an address sets the name). The table column "ריפו" and the field on the app page edit it. Filled on
+  2026-12-04 from githubUrl, the Vercel / Pages host and the repo homepage. A repo may serve several apps (routes of one
+  site, e.g. AppOfApp-GH with tlush); that is not a duplicate. Repos with no app: `docs/repos-without-app.md`.
 - Placeholder text from the old Lovable template ("תאר את...") is treated as empty and never shown.

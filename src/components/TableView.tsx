@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { AppData, Facet } from '../lib/types';
 import { actionOf, facetLabel } from '../lib/facets';
-import { createdOf, fmtDate, platformOf, projectName, siteUrl, thumbOf } from '../lib/format';
+import { createdOf, fmtDate, platformOf, projectName, repoOf, repoPatch, siteUrl, thumbOf } from '../lib/format';
 import { copyShare, shareUrl } from '../lib/share';
 
 type Col = 'sheet' | 'name' | 'purpose' | 'platform' | 'action' | 'domains' | 'contexts' | 'supabase' | 'github' | 'hasApi' | 'created' | 'updated';
@@ -17,7 +17,7 @@ const LABEL: Record<Col, string> = {
   domains: 'תחום',
   contexts: 'הקשר',
   supabase: 'מסד נתונים',
-  github: 'קוד',
+  github: 'ריפו',
   hasApi: 'ממשק',
   created: 'נוצר',
 };
@@ -117,7 +117,7 @@ export default function TableView({ apps, facets, sheets, onOpen, onChange }: Pr
       domains: (a.domains ?? []).map((d) => facetLabel(facets, 'domain', d)),
       contexts: (a.contexts ?? []).map((c) => facetLabel(facets, 'context', c)),
       supabase: a.supabaseProjectUrl ?? '',
-      github: a.githubUrl ?? '',
+      github: repoOf(a),
       hasApi: a.hasApi === true ? 'כן' : a.hasApi === false ? 'לא' : '',
       created: createdOf(a),
       updated: time(a.updatedAt) || createdOf(a),
@@ -234,7 +234,8 @@ export default function TableView({ apps, facets, sheets, onOpen, onChange }: Pr
             return;
           }
           save(renamed(a, v), a.id + key);
-        } else save({ ...a, [key]: v }, a.id + key);
+        } else if (key === 'githubUrl') save({ ...a, ...repoPatch(v) }, a.id + key);
+        else save({ ...a, [key]: v }, a.id + key);
       }}
     />
   );
@@ -245,7 +246,7 @@ export default function TableView({ apps, facets, sheets, onOpen, onChange }: Pr
           <img src={icon(kind === 'github' ? 'github.com' : 'supabase.com')} alt={kind === 'github' ? 'קוד' : 'מסד נתונים'} width={18} height={18} loading="lazy" />
         </a>
       )}
-      {field(a, key, value, { ltr: true, placeholder: '+', show: (v) => short(v, kind), label: kind === 'github' ? 'קישור לקוד' : 'קישור למסד הנתונים' })}
+      {field(a, key, value, { ltr: true, placeholder: '+', show: (v) => short(v, kind), label: kind === 'github' ? 'שם הריפו' : 'קישור למסד הנתונים' })}
     </div>
   );
 
@@ -260,7 +261,7 @@ export default function TableView({ apps, facets, sheets, onOpen, onChange }: Pr
         <span className="mono">T</span>
         <h2>טבלת אפליקציות</h2>
         <span className="band-note">
-          {rows.length} מתוך {apps.length} · עם קוד {count('github')} · עם מסד נתונים {count('supabase')} · עם ממשק {rows.filter((r) => r.hasApi === 'כן').length}
+          {rows.length} מתוך {apps.length} · עם ריפו {count('github')} · עם מסד נתונים {count('supabase')} · עם ממשק {rows.filter((r) => r.hasApi === 'כן').length}
         </span>
         <span className="band-note table-hint">כל תא נערך במקום: לוחצים, כותבים, Enter. השמירה מיידית.</span>
         <div className="filters">
@@ -365,7 +366,7 @@ export default function TableView({ apps, facets, sheets, onOpen, onChange }: Pr
                   <td className={cls('domains', 'tags')} style={tint('domains', r)}>{r.domains.length ? r.domains.map((d) => <span key={d}>{tag('domains', d)}</span>) : <span className="dim">—</span>}</td>
                   <td className={cls('contexts', 'tags')} style={tint('contexts', r)}>{r.contexts.length ? r.contexts.map((c) => <span key={c}>{tag('contexts', c)}</span>) : <span className="dim">—</span>}</td>
                   <td className={cls('supabase', f('supabaseProjectUrl'))} style={tint('supabase', r)}>{linkCell(r.app, 'supabaseProjectUrl', r.supabase, 'supabase')}</td>
-                  <td className={cls('github', f('githubUrl'))} style={tint('github', r)}>{linkCell(r.app, 'githubUrl', r.github, 'github')}</td>
+                  <td className={cls('github', f('githubUrl'))} style={tint('github', r)}>{linkCell(r.app, 'githubUrl', r.app.githubUrl || (r.github ? `https://github.com/Anat1969/${r.github}` : ''), 'github')}</td>
                   <td className={cls('hasApi', f('hasApi'))} style={tint('hasApi', r)}>
                     <select
                       className="cell-field"

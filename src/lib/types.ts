@@ -43,6 +43,8 @@ export interface AppData {
   editUrl?: string;
   editUrlLabel?: string;
   githubUrl?: string;
+  /** The GitHub repository the app is built from (Anat, 2026-12-04: "נוסיף שדה ריפו"). Kept in step with githubUrl. */
+  repo?: string;
   githubUrlLabel?: string;
   supabaseProjectUrl?: string;
   supabaseUrlLabel?: string;
