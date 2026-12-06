@@ -213,8 +213,9 @@ site meta: `supabase/migrations/20261026_aoa_fill_texts.sql`.
 - REMOVING AN APP (Anat, 2026-11-02: "ביטול אפליקציה באדום בסוף הכפתורים שבלוגו שלי - בזהירות כי זה לא קורה הרבה וזה
   מסוכן"): "ביטול האפליקציה" is the last item of the A&I menu, red, alone in a group "פעולה מסוכנת", only on an app page
   (`danger: true` items in `ai-menu.js`). It only opens `RemoveAppDialog`: the button stays locked until the app's name is
-  typed exactly; the app goes to `aoa_trash`, and the toast that follows has "שחזור" (`restore_app`). No delete button
-  anywhere else.
+  typed exactly; the app goes to `aoa_trash`, and the toast that follows has "שחזור" (`restore_app`). The second door (Anat, 2026-12-06: "X קטן בטבלה - למחוק אפליקציה עם משנה זהירות"):
+  a quiet grey X at the end of every table row (`.row-remove`, red only on hover) that opens the same dialog; the table stays
+  in place. No delete button anywhere else.
 - LIVE GUIDE (2026-11-03, from a reel on the Tango extension that Anat sent): the A&I menu has "מדריך חי". It records
   every click and field as a step, lets her reword the steps, and carries the whole guide in the link (`#aig=`, no server,
   no quota). Opening the link lights the next button with an amber ring and a bubble, and moves on when it is clicked;

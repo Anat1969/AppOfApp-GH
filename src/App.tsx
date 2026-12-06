@@ -169,7 +169,7 @@ export default function App() {
                 onReceive={store.receiveApp}
               />
             ) : route.view === 'table' ? (
-              <TableView key="table" apps={apps} facets={facets} sheets={sheets} onOpen={(id) => go({ app: id, view: 'home' })} onChange={store.updateApp} />
+              <TableView key="table" apps={apps} facets={facets} sheets={sheets} onOpen={(id) => go({ app: id, view: 'home' })} onChange={store.updateApp} onRemove={setRemoving} />
             ) : (
               <Home
                 key="home"
@@ -220,8 +220,9 @@ export default function App() {
         onClose={() => setRemoving(null)}
         onRemove={async (id) => {
           if (await store.deleteApp(id)) {
+            const fromPage = removing && active?.id === removing.id;
             setRemoving(null);
-            go({ app: null });
+            if (fromPage) go({ app: null });
           }
         }}
       />
