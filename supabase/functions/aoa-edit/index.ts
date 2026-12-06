@@ -65,7 +65,24 @@ function siteUrl(app: Record<string, unknown>): string {
   return '';
 }
 /** Same rule as addressKey() in src/lib/format.ts: what two records are compared by. */
-const addressKey = (app: Record<string, unknown>) => siteUrl(app).toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[/#?]+$/, '');
+/**
+ * The address two records are compared by. A query parameter that only picks a tab or tracks a click (?tab=, utm_...) is
+ * dropped (Anat, 2026-12-06: "טיול ליפן" with ?tab=itinerary slipped past "יפן 3"); one that picks another app on the same
+ * site (app, id, view, page, p, project, room, topic, route, path) stays. Same function in src/lib/format.ts, aoa-edit and
+ * scripts/check-links.mjs.
+ */
+const KEY_PARAMS = ['app', 'id', 'view', 'page', 'p', 'project', 'room', 'topic', 'route', 'path'];
+function urlKey(href: string): string {
+  if (!href) return '';
+  try {
+    const u = new URL(href);
+    const q = [...u.searchParams].filter(([k]) => KEY_PARAMS.includes(k.toLowerCase())).map(([k, v]) => `${k}=${v}`).sort().join('&');
+    return (u.host.replace(/^www\./i, '') + u.pathname.replace(/\/+$/, '') + (q ? `?${q}` : '') + u.hash).toLowerCase().replace(/[/#?]+$/, '');
+  } catch {
+    return href.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[/#?]+$/, '');
+  }
+}
+const addressKey = (app: Record<string, unknown>) => urlKey(siteUrl(app));
 
 async function homePicture(id: string, site: string): Promise<string> {
   // A site that refuses (401, 404) or sends the visitor to a sign-in page of its host has no home page to show.

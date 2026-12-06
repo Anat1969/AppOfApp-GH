@@ -49,6 +49,23 @@ if (!menu.ok) { console.log(`FAIL קובץ כפתור הלוגו לא זמין: 
 const res = await get(REGISTRY, { headers: { apikey: KEY } });
 const apps = (await res.json()).map((x) => ({ ...x.data, id: x.id }));
 // לכל כתובת אפליקציה אחת (ענת, 04.12.2026). כפילות מכשילה את הבדיקה: מבטלים את החדשה מבין השתיים.
+/**
+ * The address two records are compared by. A query parameter that only picks a tab or tracks a click (?tab=, utm_...) is
+ * dropped (Anat, 2026-12-06: "טיול ליפן" with ?tab=itinerary slipped past "יפן 3"); one that picks another app on the same
+ * site (app, id, view, page, p, project, room, topic, route, path) stays. Same function in src/lib/format.ts, aoa-edit and
+ * scripts/check-links.mjs.
+ */
+const KEY_PARAMS = ['app', 'id', 'view', 'page', 'p', 'project', 'room', 'topic', 'route', 'path'];
+function urlKey(href) {
+  if (!href) return '';
+  try {
+    const u = new URL(href);
+    const q = [...u.searchParams].filter(([k]) => KEY_PARAMS.includes(k.toLowerCase())).map(([k, v]) => `${k}=${v}`).sort().join('&');
+    return (u.host.replace(/^www\./i, '') + u.pathname.replace(/\/+$/, '') + (q ? `?${q}` : '') + u.hash).toLowerCase().replace(/[/#?]+$/, '');
+  } catch {
+    return href.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[/#?]+$/, '');
+  }
+}
 const keyOf = (a) => {
   for (const [i, v] of [a.previewUrl, a.websiteUrl, a.editUrl].entries()) {
     const t = String(v ?? "").trim();
@@ -57,7 +74,7 @@ const keyOf = (a) => {
       const u = new URL(/^[a-z][a-z\d+.-]*:/i.test(t) ? t : `https://${t}`);
       if (!["http:", "https:"].includes(u.protocol) || u.hostname === "localhost") continue;
       if (i === 2 && ![".base44.app", ".lovable.app", ".github.io", ".vercel.app"].some((d) => u.hostname.endsWith(d))) continue;
-      return u.href.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[/#?]+$/, "");
+      return urlKey(u.href);
     } catch { continue; }
   }
   return "";

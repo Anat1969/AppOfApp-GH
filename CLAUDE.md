@@ -495,6 +495,10 @@ site meta: `supabase/migrations/20261026_aoa_fill_texts.sql`.
   But first check that it is really the same app: when two different apps share an address, the one carrying the other's
   address is fixed, not deleted. First cleanup (2026-12-04): 9 duplicates moved to the trash (the training app among them),
   3 wrong addresses fixed (משימות to kadima-three; טיפים and הקדמה לכלי Claude lost a borrowed address, their own is missing).
+  QUERY PARAMETERS (Anat, 2026-12-06, "מאשרת"): `urlKey()` drops a parameter that only picks a tab or tracks a click
+  (`?tab=`, `utm_...`) and keeps one that picks another app on the same site (app, id, view, page, p, project, room, topic,
+  route, path); same function in format.ts, aoa-edit (v22) and check-links. Found by it: יפן 3 (newer) went to the trash,
+  טיול ליפן kept its id and took the site address.
 - REPO FIELD (Anat, 2026-12-04: "נוסיף שדה ריפו, ולתוכו תכניס את שם הריפו של האפליקציה הרלוונטית"): `data.repo` holds the
   GitHub repository name; `repoOf()` / `repoPatch()` in `src/lib/format.ts` keep it in step with `githubUrl` (typing a name
   sets the address, typing an address sets the name). The table column "ריפו" and the field on the app page edit it. Filled on
