@@ -63,6 +63,8 @@ interface Props {
   sheets: Map<string, string>;
   onOpen: (id: string) => void;
   onChange: (a: AppData) => void;
+  /** Opens the guarded remove dialog (the name must be typed); the table itself never deletes. */
+  onRemove?: (a: AppData) => void;
 }
 
 const short = (url: string, kind: 'github' | 'supabase') =>
@@ -82,7 +84,7 @@ function Arrows({ dir }: { dir: 0 | 1 | -1 }) {
  * The table edits while it shows (Anat, 2026-11-04: "אני רוצה לערוך תוך כדי תצוגה ושישמר בזמן אמת"): no edit mode. Every
  * text cell is a field that looks like text; Enter or leaving it saves online at once, and the cell flashes green.
  */
-export default function TableView({ apps, facets, sheets, onOpen, onChange }: Props) {
+export default function TableView({ apps, facets, sheets, onOpen, onChange, onRemove }: Props) {
   const [sort, setSort] = useState<{ col: Col; dir: 1 | -1 }>({ col: 'updated', dir: -1 });
   const [filter, setFilter] = useState<{ col: Col; value: string } | null>(null);
   const [q, setQ] = useState('');
@@ -302,6 +304,7 @@ export default function TableView({ apps, facets, sheets, onOpen, onChange }: Pr
             <col style={{ width: 66 }} />
             <col style={{ width: 84 }} />
             <col style={{ width: 62 }} />
+            {onRemove && <col style={{ width: 30 }} />}
           </colgroup>
           <thead>
             <tr>
@@ -318,6 +321,7 @@ export default function TableView({ apps, facets, sheets, onOpen, onChange }: Pr
               {th('hasApi')}
               {th('created')}
               <th className="plain">שיתוף</th>
+              {onRemove && <th className="plain" aria-label="ביטול" />}
             </tr>
           </thead>
           <tbody>
@@ -388,6 +392,15 @@ export default function TableView({ apps, facets, sheets, onOpen, onChange }: Pr
                       <span className="dim">—</span>
                     )}
                   </td>
+                  {onRemove && (
+                    <td className="center row-remove-cell">
+                      <button className="row-remove" onClick={() => onRemove(r.app)} title={`ביטול האפליקציה "${r.name}" (פעולה מסוכנת: יש להקליד את שמה)`} aria-label={`ביטול האפליקציה ${r.name}`}>
+                        <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden>
+                          <path d="M1.5 1.5 L8.5 8.5 M8.5 1.5 L1.5 8.5" stroke="currentColor" strokeWidth="1.4" />
+                        </svg>
+                      </button>
+                    </td>
+                  )}
                 </tr>
               );
             })}

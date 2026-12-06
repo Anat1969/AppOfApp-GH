@@ -1000,3 +1000,9 @@ mark.hl { color: var(--ink); font-weight: 600; padding: 0 2px; background: linea
   .sec-section > .band-head { position: static; }
   .sheet-stamp { display: none; }
 }
+
+/* Remove an app from the table (Anat, 2026-12-06: "X קטן בטבלה - למחוק אפליקציה עם משנה זהירות"): a quiet grey X at the end
+   of the row, red only on hover or focus; it only opens the guarded dialog (type the name), the app goes to the trash. */
+.row-remove { border: 0; background: none; padding: 6px; color: #b9b4aa; opacity: 0.55; cursor: pointer; display: inline-flex; line-height: 0; }
+tr:hover .row-remove { opacity: 1; }
+.row-remove:hover, .row-remove:focus-visible { color: #a23b2a; background: rgba(162, 59, 42, 0.08); opacity: 1; }
