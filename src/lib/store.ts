@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { edit, supabase } from './supabase';
 import type { AppData, Category, Facet, SaveState } from './types';
 import { toast } from '../components/Toasts';
-import { siteUrl, time } from './format';
+import { addressKey, siteUrl, time } from './format';
 
 const SAVE_DELAY = 800;
 
@@ -73,6 +73,17 @@ export function useStore() {
       setLastSaved(Date.now());
       if (!latest.current.size) setSaveState('saved');
     } catch (e) {
+      // A taken address is not a passing failure (Anat, 2026-12-04: one app per address): no retry, the app goes back
+      // to its saved version and the message names the app that already has the address.
+      if ((e as { status?: number }).status === 409) {
+        retries.current.delete(id);
+        if (!latest.current.has(id)) keep(null, id);
+        setSaveState(latest.current.size ? 'saving' : 'saved');
+        toast((e as Error).message, 'error');
+        const { data } = await supabase.from('aoa_apps').select('data').eq('id', id).maybeSingle();
+        if (data?.data && !latest.current.has(id)) setApps((prev) => prev.map((a) => (a.id === id ? { ...(data.data as AppData), id } : a)));
+        return;
+      }
       // keep the newest version and try again: 2s, 5s, 15s, then every 30s
       if (!latest.current.has(id)) latest.current.set(id, app);
       keep(latest.current.get(id)!, id);
@@ -135,6 +146,13 @@ export function useStore() {
   }, []);
 
   const addApp = useCallback(async (app: AppData) => {
+    // ONE APP PER ADDRESS (Anat, 2026-12-04): an address already in the portfolio is not added a second time.
+    const key = addressKey(app);
+    const twin = key ? appsRef.current.find((a) => a.id !== app.id && addressKey(a) === key) : undefined;
+    if (twin) {
+      toast(`הכתובת כבר שמורה באפליקציה "${twin.name}". לא נוספה כפילות: עדכני את הקיימת.`, 'error');
+      return false;
+    }
     setSaveState('saving');
     try {
       await edit('save_app', { id: app.id, data: app });

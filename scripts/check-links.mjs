@@ -48,6 +48,22 @@ if (!menu.ok) { console.log(`FAIL קובץ כפתור הלוגו לא זמין: 
 
 const res = await get(REGISTRY, { headers: { apikey: KEY } });
 const apps = (await res.json()).map((x) => ({ ...x.data, id: x.id }));
+// לכל כתובת אפליקציה אחת (ענת, 04.12.2026). כפילות מכשילה את הבדיקה: מבטלים את החדשה מבין השתיים.
+const keyOf = (a) => {
+  for (const [i, v] of [a.previewUrl, a.websiteUrl, a.editUrl].entries()) {
+    const t = String(v ?? "").trim();
+    if (!t) continue;
+    try {
+      const u = new URL(/^[a-z][a-z\d+.-]*:/i.test(t) ? t : `https://${t}`);
+      if (!["http:", "https:"].includes(u.protocol) || u.hostname === "localhost") continue;
+      if (i === 2 && ![".base44.app", ".lovable.app", ".github.io", ".vercel.app"].some((d) => u.hostname.endsWith(d))) continue;
+      return u.href.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[/#?]+$/, "");
+    } catch { continue; }
+  }
+  return "";
+};
+const byKey = apps.reduce((m, a) => { const k = keyOf(a); if (k) (m[k] ??= []).push(a); return m; }, {});
+const dupes = Object.entries(byKey).filter(([, l]) => l.length > 1);
 const results = [];
 for (let i = 0; i < apps.length; i += 8) results.push(...(await Promise.all(apps.slice(i, i + 8).map(probe))));
 results.sort((a, b) => a.state.localeCompare(b.state, "he") || a.name.localeCompare(b.name, "he"));
@@ -64,6 +80,9 @@ const lines = [
   ``,
   ...counts.map(([s, n], i) => `${i + 1}. ${s}: ${n}`),
   ``,
+  dupes.length ? `## כתובת כפולה (${dupes.length}): הבדיקה נכשלת` : `## אין שתי אפליקציות עם אותה כתובת`,
+  ...dupes.map(([k, l], i) => `${i + 1}. ${k}: ${l.map((a) => `${a.name} (${a.id}, ${a.createdAt ?? "?"})`).join(" | ")}`),
+  ``,
   lost.length ? `## נותקו (${lost.length}): הבדיקה נכשלת` : `## לא נותקה אף אפליקציה מחוברת`,
   ...lost.map((r, i) => `${i + 1}. ${r.name}: ${r.state} (${r.url})`),
   ``,
@@ -73,7 +92,7 @@ const lines = [
   `|---|---|---|---|`,
   ...results.map((r) => `| ${r.state} | ${r.name.replace(/\|/g, "/")} | ${r.url} | ${r.owner === "ashdod" ? "עיריית אשדוד" : "ענת"} |`),
 ];
-console.log(lines.slice(0, 9 + lost.length).join("\n"));
+console.log(lines.slice(0, 12 + dupes.length + lost.length).join("\n"));
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
 writeFileSync(new URL("./links-report.md", import.meta.url), lines.join("\n") + "\n");
 
@@ -82,4 +101,4 @@ if (update) {
   writeFileSync(BASE, JSON.stringify(next, null, 2) + "\n");
   console.log(`\nנשמרו ${next.length} אפליקציות מחוברות ב-scripts/connected.json`);
 }
-process.exit(lost.length ? 1 : 0);
+process.exit(lost.length || dupes.length ? 1 : 0);
