@@ -3,6 +3,7 @@ import type { AppData } from '../lib/types';
 import { activityOf, fmtDate, siteUrl, thumbOf } from '../lib/format';
 import { actionOf } from '../lib/facets';
 import { insightOf } from './RichText';
+import RepoName from './RepoName';
 import { clean } from '../lib/format';
 
 interface Props {
@@ -68,6 +69,7 @@ export default function AppCard({ app, sheet, category, onOpen, index = 0, compa
             {clean(app.solution) && <p className="cr-solution">{insightOf(app.solution)}</p>}
           </div>
         )}
+        <RepoName app={app} quietWhenEmpty />
         <div className="card-meta mono">
           <span>{category || 'ללא תחום'}</span>
           <span>{fmtDate(activityOf(app), true)}</span>

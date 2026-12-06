@@ -15,6 +15,7 @@ import MarkedTextarea from './MarkedTextarea';
 import ChangeLog from './ChangeLog';
 import Notes from './Notes';
 import { toast } from './Toasts';
+import RepoName from './RepoName';
 import PhoneLink from './PhoneLink';
 import CinemaLink from './CinemaLink';
 
@@ -262,6 +263,7 @@ export default function AppPage({ app, sheet, apps, sheets, facets, go, seq, onB
               {clean(app.desc) ? <RichText className="app-desc" text={app.desc} lead terms={terms} tone="desc" /> : <p className="dim">אין עדיין תיאור. לחיצה לכתיבה.</p>}
             </div>
           )}
+          <RepoName app={app} />
 
 
           {(

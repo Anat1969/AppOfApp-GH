@@ -500,4 +500,7 @@ site meta: `supabase/migrations/20261026_aoa_fill_texts.sql`.
   sets the address, typing an address sets the name). The table column "ריפו" and the field on the app page edit it. Filled on
   2026-12-04 from githubUrl, the Vercel / Pages host and the repo homepage. A repo may serve several apps (routes of one
   site, e.g. AppOfApp-GH with tlush); that is not a duplicate. Repos with no app: `docs/repos-without-app.md`.
+  REPO UNDER THE DESCRIPTION (Anat, 2026-12-06: "את השם של הריפו מתחת לתאור של כל אפליקציה ... כדי שאוכל לזהות את התיקייה
+  שלה ולהעתיק אותו"): `RepoName.tsx` shows the repo name under the description on the app page ("ריפו: טרם הוזן" when
+  missing) and on every card (hidden when missing); one click copies the name.
 - Placeholder text from the old Lovable template ("תאר את...") is treated as empty and never shown.
