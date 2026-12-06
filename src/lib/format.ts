@@ -37,12 +37,30 @@ export function siteUrl(app: Pick<AppData, 'previewUrl' | 'websiteUrl' | 'editUr
 }
 
 /**
+ * The address two records are compared by. A query parameter that only picks a tab or tracks a click (?tab=, utm_...) is
+ * dropped (Anat, 2026-12-06: "טיול ליפן" with ?tab=itinerary slipped past "יפן 3"); one that picks another app on the same
+ * site (app, id, view, page, p, project, room, topic, route, path) stays. Same function in src/lib/format.ts, aoa-edit and
+ * scripts/check-links.mjs.
+ */
+const KEY_PARAMS = ['app', 'id', 'view', 'page', 'p', 'project', 'room', 'topic', 'route', 'path'];
+export function urlKey(href: string): string {
+  if (!href) return '';
+  try {
+    const u = new URL(href);
+    const q = [...u.searchParams].filter(([k]) => KEY_PARAMS.includes(k.toLowerCase())).map(([k, v]) => `${k}=${v}`).sort().join('&');
+    return (u.host.replace(/^www\./i, '') + u.pathname.replace(/\/+$/, '') + (q ? `?${q}` : '') + u.hash).toLowerCase().replace(/[/#?]+$/, '');
+  } catch {
+    return href.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[/#?]+$/, '');
+  }
+}
+
+/**
  * ONE APP PER ADDRESS (Anat, 2026-12-04: "לא יתכן שיהיו שמורים אצלך 2 אפליקציות אותו דבר עם כתובת זהה"): the key two
  * records are compared by. Same rule in aoa-edit (save_app refuses a second app on a taken address) and in
  * scripts/check-links.mjs (a duplicate fails the weekly check).
  */
 export function addressKey(app: Pick<AppData, 'previewUrl' | 'websiteUrl' | 'editUrl'>): string {
-  return (siteUrl(app) ?? '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[/#?]+$/, '');
+  return urlKey(siteUrl(app) ?? '');
 }
 
 /** The repository name, from `repo` or else from the GitHub address. */
