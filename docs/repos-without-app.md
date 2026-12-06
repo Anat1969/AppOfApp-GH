@@ -1,4 +1,4 @@
-# ריפו בלי אפליקציה בתיק: 50 לבדיקה
+# ריפו בלי אפליקציה בתיק: 48 לבדיקה
 
 נבדק ב-04.12.2026: 196 ריפו ב-GitHub מול 174 אפליקציות בתיק.
 לכל ריפו כאן אין אפליקציה שהקוד שלה בא ממנו.
@@ -13,7 +13,6 @@
 | 4 | [LandOfFreinds-GH](https://github.com/Anat1969/LandOfFreinds-GH) | https://mamlechet-hapnim.vercel.app | ממלכת הפנים | 2026-11-24 |
 | 5 | [moment](https://github.com/Anat1969/moment) | https://moment-red.vercel.app | רגע, יומן הטיול | 2026-11-24 |
 | 6 | [MinhalTichnun-GH](https://github.com/Anat1969/MinhalTichnun-GH) | https://minhaltichnun-gh.vercel.app | ממסמך לתמונה | 2026-11-17 |
-| 7 | [Misrad](https://github.com/Anat1969/Misrad) | https://misrad-ten.vercel.app | ARCHI-TACT משרד | 2026-11-10 |
 | 8 | [HitachdutMemshak3---GH](https://github.com/Anat1969/HitachdutMemshak3---GH) | https://hitachdu-memshak3.vercel.app | קורס בינה מלאכותית לאדריכלים | 2026-11-09 |
 | 9 | [Curs2Meets-GH](https://github.com/Anat1969/Curs2Meets-GH) | https://curs2meets-gh.vercel.app | מכלי לשותף · קורס AI ויצירה | 2026-11-07 |
 | 10 | [Ogdan-GH](https://github.com/Anat1969/Ogdan-GH) | https://ogdan-gh.vercel.app | אוגדן הנחיות להיתר | 2026-11-04 |
@@ -34,7 +33,6 @@
 | 6 | [MASLUL](https://github.com/Anat1969/MASLUL) |  | 2026-11-09 |
 | 7 | [Tashtiyot-GH](https://github.com/Anat1969/Tashtiyot-GH) |  | 2026-11-09 |
 | 8 | [build-your-app](https://github.com/Anat1969/build-your-app) | כן | 2026-11-03 |
-| 9 | [archprompt-studio](https://github.com/Anat1969/archprompt-studio) |  | 2026-11-01 |
 | 10 | [HamzzaotEpoch-GH](https://github.com/Anat1969/HamzzaotEpoch-GH) |  | 2026-10-30 |
 | 11 | [AniaGram-GH](https://github.com/Anat1969/AniaGram-GH) |  | 2026-10-28 |
 | 12 | [build-together](https://github.com/Anat1969/build-together) | כן | 2026-10-26 |
@@ -65,13 +63,17 @@
 
 ## 3. התאמות אפשריות שלא קבעתי לבד
 
-1. ArchPromptStudio-GH או archprompt-studio: לאפליקציה "סגנון, חומרים, סביבה" (כתובת ב-Netlify).
-2. archi-tact או Misrad: לאפליקציה "ניהול - משרד אדריכל" (archi-tact-misrad.vercel.app).
+1. נקבע ב-06.12.2026: archprompt-studio ל"סגנון, חומרים, סביבה" (האתר ב-Netlify הוא בניית Base44, ותיאור הריפו "Base44 App: ArchPrompt Studio").
+2. נקבע ב-06.12.2026: Misrad ל"ניהול - משרד אדריכל" (archi-tact-misrad.vercel.app היא כתובת של פרויקט misrad ב-Vercel).
 3. Curs2Meets-GH: האפליקציה "path AI ככלי וכשותף" פרוסה ב-curs2meets-gh.vercel.app, אבל רשום לה הריפו topic-path-explorer.
 4. MASLUL: אולי גרסה קודמת של "מסלולים תנכיים" (MasluleiTanach-GH).
 5. אדריכלות ביופילית: רשום לה הריפו -95 של אורבן 95, והיא פרוסה ב-Base44. כנראה קישור שגוי.
 6. NADLAN: רשום באפליקציה, אבל לא נמצא ב-GitHub.
 
-## 4. אפליקציות בלי ריפו (22 פחות 2 שהותאמו)
+## 4. אפליקציות בלי ריפו (17, נבדק שוב ב-06.12.2026)
+
+ב-06.12.2026 הותאמו עוד 3: Misrad, archprompt-studio, ו-YAPAN3-GH ל"טיול ליפן" (אותה כתובת כמו "יפן 3", ראו כפילות למטה).
+"כלכלת הדונט" ו"פרשה ונושא" פרוסות ב-Vercel מהעלאת קבצים, בלי ריפו מחובר ובלי ריפו בשם דומה ב-GitHub.
+כפילות לבדיקה: "טיול ליפן" (japan-trip-topaz.vercel.app/?tab=itinerary) ו"יפן 3" (japan-trip-topaz.vercel.app) הן אותה כתובת; בדיקת הכפילות לא תפסה אותן בגלל `?tab=`.
 
 רובן נבנו ב-Lovable, ב-Base44, ב-Canva או כקובץ מקומי, ולכן אין להן ריפו ב-GitHub.
