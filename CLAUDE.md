@@ -326,6 +326,11 @@ site meta: `supabase/migrations/20261026_aoa_fill_texts.sql`.
   and says which vocabulary entries widened the search. Empty box shows the search help.
   A grey X at the end of the field (Anat, 2026-11-01) resets the search and the filters it set; it shows only when
   there is something to reset.
+  SMALL X AND DICTATION (Anat, 2026-12-16: "X מחיקה בקטן שקוף ויכולת הקלטה של מילת המפתח"): the X is small (22px, a
+  10px mark) and see-through (opacity 0.38, full on hover). Beside it a microphone dictates the search word with the
+  browser's own speech recognition (he-IL, interim results fill the field so the live grid narrows while she speaks);
+  red and pulsing while listening, a second click stops, a blocked microphone says how to allow it. No server, no
+  quota. Hidden where the browser has no recognition (Firefox). The e2e test speaks through a fake recognizer.
 - ADDING AN APP is a primary purpose (Anat, 2026-10-24): a prominent "הוספת אפליקציה חדשה" button in the hero,
   in the catalog header, in empty search results and in every map cell. It is a content action, so it lives in
   the page, not in the top bar (the A&I rule still holds there). The form saves on every device, no link (see Editing).

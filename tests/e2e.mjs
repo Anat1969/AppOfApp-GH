@@ -117,6 +117,15 @@ const browser = await chromium.launch();
 {
   const calls = [];
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL', permissions: ['clipboard-read', 'clipboard-write'] });
+  // A recognizer the test can speak through, in place of the browser's speech recognition.
+  await context.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() { window.__sr = this; setTimeout(() => this.onstart?.(), 0); }
+      stop() { setTimeout(() => this.onend?.(), 0); }
+      abort() {}
+      say(text) { this.onresult?.({ results: [[{ transcript: text }]] }); this.stop(); }
+    };
+  });
   await setup(context, calls);
   const page = await context.newPage();
   const errors = [];
@@ -280,6 +289,20 @@ const browser = await chromium.launch();
   await page.waitForTimeout(250);
   ok((await page.locator('.search input').inputValue()) === '' && !page.url().includes('q='), 'the X resets the search');
   ok((await page.locator('.search-clear').count()) === 0, 'the X hides when there is nothing to reset');
+  // dictating the search word: a fake recognizer stands in for the browser's
+  ok(await page.locator('.search-mic').isVisible(), 'the search box has a microphone');
+  await page.locator('.search-mic').click();
+  await page.waitForSelector('.search-mic.on', { timeout: 2000 }).catch(() => {});
+  ok((await page.locator('.search-mic.on').count()) === 1, 'the microphone shows that it is listening');
+  await page.evaluate(() => window.__sr.say('גינות.'));
+  await page.waitForTimeout(250);
+  ok((await page.locator('.search input').inputValue()) === 'גינות' && page.url().includes('q='), 'the spoken word becomes the search');
+  ok((await page.locator('.search-mic.on').count()) === 0, 'the microphone stops when the word ends');
+  const micBox = await page.locator('.search-mic').boundingBox();
+  const xBox = await page.locator('.search-clear').boundingBox();
+  ok(micBox && xBox && (xBox.x + xBox.width <= micBox.x || micBox.x + micBox.width <= xBox.x) && xBox.width <= 22, 'the small X sits beside the microphone, not on it');
+  await page.screenshot({ path: SHOTS + 'desktop-search-mic.png' });
+  await page.locator('.search-clear').click();
   await page.fill('.search input', 'כלי');
   await page.evaluate(() => document.activeElement?.blur());
   await page.waitForTimeout(500);

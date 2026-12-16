@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { AppData, Facet } from '../lib/types';
 import type { SearchResult } from '../lib/search';
@@ -36,6 +36,55 @@ export default function TopBar({ route, apps, facets, search, onHome, onSearch, 
   const [focus, setFocus] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const q = route.q.trim();
+
+  // Dictating the search word (Anat, 2026-12-16): the browser's own speech recognition, Hebrew, written into the
+  // field while she speaks so the live results narrow with it. Hidden where the browser has no recognition.
+  const SR = typeof window !== 'undefined' ? ((window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition) : null;
+  const rec = useRef<any>(null);
+  const [listening, setListening] = useState(false);
+  const [micNote, setMicNote] = useState('');
+  useEffect(() => () => rec.current?.abort?.(), []);
+  const toggleMic = () => {
+    if (listening) {
+      rec.current?.stop();
+      return;
+    }
+    const r = new SR();
+    rec.current = r;
+    r.lang = 'he-IL';
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+    r.onstart = () => {
+      setListening(true);
+      setMicNote('');
+    };
+    r.onresult = (e: any) => {
+      let text = '';
+      for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+      onSearch(text.trim().replace(/[.?!,]+$/, ''));
+    };
+    r.onerror = (e: any) => {
+      setMicNote(
+        e.error === 'not-allowed' || e.error === 'service-not-allowed'
+          ? 'המיקרופון חסום. מאשרים אותו בסמל המנעול שבשורת הכתובת.'
+          : e.error === 'no-speech'
+            ? 'לא נשמע קול. לוחצים שוב ואומרים את המילה.'
+            : e.error === 'aborted'
+              ? ''
+              : 'ההקלטה לא הצליחה. אפשר לנסות שוב או להקליד.',
+      );
+    };
+    r.onend = () => {
+      setListening(false);
+      input.current?.focus();
+    };
+    try {
+      r.start();
+    } catch {
+      setListening(false);
+    }
+  };
 
   const live = useMemo(() => (q.length >= 2 ? search(q) : null), [q, search]);
   const suggestions = live?.items ?? [];
@@ -79,7 +128,8 @@ export default function TopBar({ route, apps, facets, search, onHome, onSearch, 
             ref={input}
             type="search"
             value={route.q}
-            placeholder="חיפוש לפי שם, פעולה, תחום או מילת מפתח"
+            className={SR ? 'with-mic' : undefined}
+            placeholder={listening ? 'מקשיבה. אומרים את מילת החיפוש' : 'חיפוש לפי שם, פעולה, תחום או מילת מפתח'}
             aria-label="חיפוש"
             onChange={(e) => onSearch(e.target.value)}
             onFocus={() => setFocus(true)}
@@ -95,7 +145,7 @@ export default function TopBar({ route, apps, facets, search, onHome, onSearch, 
           {(route.q || route.action || route.domain || route.ctx) && (
             <button
               type="button"
-              className="search-clear"
+              className={'search-clear' + (SR ? ' beside-mic' : '')}
               aria-label="איפוס החיפוש"
               title="איפוס החיפוש"
               onMouseDown={(e) => e.preventDefault()}
@@ -104,10 +154,31 @@ export default function TopBar({ route, apps, facets, search, onHome, onSearch, 
                 input.current?.focus();
               }}
             >
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
-                <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              <svg viewBox="0 0 16 16" width="10" height="10" aria-hidden>
+                <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </button>
+          )}
+          {SR && (
+            <button
+              type="button"
+              className={'search-mic' + (listening ? ' on' : '')}
+              aria-label={listening ? 'עצירת ההקלטה' : 'הקלטת מילת החיפוש'}
+              aria-pressed={listening}
+              title={listening ? 'עצירת ההקלטה' : 'הקלטת מילת החיפוש בקול'}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toggleMic}
+            >
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                <rect x="5.75" y="1.5" width="4.5" height="8" rx="2.25" />
+                <path d="M3.25 7.5a4.75 4.75 0 0 0 9.5 0M8 12.25v2.25M5.5 14.5h5" />
+              </svg>
+            </button>
+          )}
+          {micNote && !listening && (
+            <p className="search-mic-note" role="status">
+              {micNote}
+            </p>
           )}
           <AnimatePresence>
             {focus && (

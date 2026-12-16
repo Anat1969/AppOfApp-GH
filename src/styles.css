@@ -668,10 +668,19 @@ tbody td:first-child { white-space: nowrap; }
 td.name-edit { display: flex; align-items: center; gap: 8px; min-width: 220px; }
 .name-input { font-weight: 600; min-width: 180px; }
 
-/* Grey X inside the search box (on the left, the end of the field in RTL): resets the search and its filters. */
-.search input { padding-inline-end: 2.6rem; }
-.search-clear { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); z-index: 4; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #9a9ea4; cursor: pointer; }
-.search-clear:hover, .search-clear:focus-visible { color: var(--ink-2); background: rgba(23, 25, 28, 0.06); }
+/* Inside the search box, at the end of the field (left in RTL): a small see-through X that resets the search and its
+   filters, and a microphone that dictates the search word (Anat, 2026-12-16: "X מחיקה בקטן שקוף ויכולת הקלטה"). */
+.search input { padding-inline-end: 2.2rem; }
+.search input.with-mic { padding-inline-end: 4.2rem; }
+.search-clear { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); z-index: 4; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink-2); opacity: 0.38; cursor: pointer; transition: opacity 0.15s; }
+.search-clear.beside-mic { inset-inline-end: 38px; }
+.search-clear:hover, .search-clear:focus-visible { opacity: 0.9; background: rgba(23, 25, 28, 0.06); }
+.search-mic { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); z-index: 4; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink-2); opacity: 0.6; cursor: pointer; transition: opacity 0.15s, background 0.15s; }
+.search-mic:hover, .search-mic:focus-visible { opacity: 1; background: rgba(23, 25, 28, 0.06); }
+.search-mic.on { opacity: 1; color: #fff; background: #a23b2a; animation: mic-pulse 1.2s ease-in-out infinite; }
+@keyframes mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(162, 59, 42, 0.45); } 50% { box-shadow: 0 0 0 6px rgba(162, 59, 42, 0); } }
+@media (prefers-reduced-motion: reduce) { .search-mic.on { animation: none; } }
+.search-mic-note { position: absolute; inset-inline: 0; top: calc(100% + 4px); z-index: 5; margin: 0; padding: 6px 10px; background: #fff; color: #a23b2a; font-size: 0.82rem; box-shadow: 0 6px 18px rgba(23, 25, 28, 0.14); }
 
 /* Link check in edit mode: a live picture of the address the cover and the button open, and a warning when another
    app has the same address (Anat, 2026-11-01). */
