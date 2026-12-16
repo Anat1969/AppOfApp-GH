@@ -940,14 +940,16 @@ mark.hl { color: var(--ink); font-weight: 600; padding: 0 2px; background: linea
 .hero-welcome .hero-demo { position: static; width: 100%; }
 @media (max-width: 1000px) { .hero.hero-welcome { grid-template-columns: minmax(0, 1fr); } }
 
-/* A whole row or column opened from its header (Anat, 2026-11-05) */
-.line-pop { width: 440px; }
-.line-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.line-head strong { font-size: 1.15rem; font-weight: 700; }
-.line-x { margin-inline-start: auto; border: 1px solid var(--line-2); background: #fff; padding: 1px 8px; font-size: 0.8rem; color: var(--mid); border-radius: 0; }
-.line-x:hover { color: var(--ink); border-color: var(--ink); }
-.line-group { margin-top: 8px; }
-.line-group-head { color: var(--ink); background: rgba(23, 25, 28, 0.05); padding: 3px 6px; border-inline-start: 3px solid #d4af37; }
+/* Every app of a row or a column, shown under the map from its header (Anat, 2026-12-16) */
+.line-below { margin-top: 22px; padding-top: 14px; border-top: 3px solid #d4af37; scroll-margin-top: calc(var(--bar-h) + var(--air) + var(--secbar-h, 56px) + 12px); }
+.line-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.line-head strong { font-size: 1.6rem; font-weight: 800; color: #1a3a6f; }
+.line-count b { font-weight: 800; }
+.line-actions { margin-inline-start: auto; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.line-x { border: 0; background: rgba(26, 58, 111, 0.08); color: #1a3a6f; padding: 6px 14px; font-size: 0.9rem; border-radius: 0; cursor: pointer; }
+.line-x:hover { background: #1a3a6f; color: #fff; }
+.line-group { margin-top: 18px; }
+.line-group-head { color: var(--ink); background: rgba(23, 25, 28, 0.05); padding: 4px 8px; margin-bottom: 14px; border-inline-start: 3px solid #d4af37; }
 
 /* Paging arrows on the app page, side by side (Anat, 2026-11-09) */
 .seq-arrows { margin-inline-start: auto; display: flex; align-items: center; gap: 6px; }

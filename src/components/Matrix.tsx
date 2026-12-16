@@ -6,6 +6,7 @@ import { ACTIONS, actionOf } from '../lib/facets';
 import { siteUrl, thumbOf } from '../lib/format';
 import { CELL_IDEAS } from '../data/ideas';
 import IdeaList, { HowToBuild } from './IdeaList';
+import AppCard from './AppCard';
 
 export interface AddPrefill {
   name?: string;
@@ -37,10 +38,6 @@ interface Open {
 interface Line {
   kind: 'row' | 'col';
   value: string;
-  x: number;
-  y: number;
-  above: boolean;
-  room: number;
 }
 
 /** Domain against action. Every cell is a door; an empty cell is a gap with a suggested app. */
@@ -116,38 +113,32 @@ export default function Matrix({ apps, facets, sheets, go, onAdd }: Props) {
         .filter((x, i, arr) => arr.findIndex((y) => y.id === x.id) === i)
     : [];
 
-  // A header opens the links of its whole line on the same page (Anat, 2026-11-05: "לחיצה על עמודה או שורה ... צריכה לפתוח
-  // את הקישורים של האפליקציות שבאותה שורה או עמודה באותו הדף"). The same click still sorts the map by that line.
+  // A header shows every app of its line UNDER the map, as cards (Anat, 2026-12-16: "כשאני אלחץ על מילה בעמודה או בשורה
+  // אתה תציג מתחת לטבלה את כל האפליקציות של אותו נושא"; it replaces the floating window of 2026-11-05). The same click
+  // still sorts the map by that line; a second click, "סגירה" or Escape closes and restores.
   const [line, setLine] = useState<Line | null>(null);
-  const linePop = useRef<HTMLDivElement>(null);
-  const openLine = (kind: Line['kind'], value: string, el: HTMLElement) => {
+  const lineBox = useRef<HTMLElement>(null);
+  const openLine = (kind: Line['kind'], value: string) => {
     setOpen(null);
-    if (line?.kind === kind && line.value === value) return setLine(null);
-    const r = el.getBoundingClientRect();
-    const below = innerHeight - r.bottom - 16;
-    const above = below < 320 && r.top > below;
-    setLine({ kind, value, x: r.left + r.width / 2, y: above ? r.top - 8 : r.bottom + 8, above, room: Math.max(200, (above ? r.top : below) - 16) });
+    if (line?.kind === kind && line.value === value) return closeLine();
+    setRowBy(kind === 'col' ? (value as ActionValue) : null);
+    setColBy(kind === 'row' ? value : null);
+    setLine({ kind, value });
+  };
+  const closeLine = () => {
+    setRowBy(null);
+    setColBy(null);
+    setLine(null);
   };
   useEffect(() => {
     if (!line) return;
-    const k = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setLine(null);
-      line.kind === 'col' ? setRowBy(null) : setColBy(null);
-    };
-    const out = (e: PointerEvent) => {
-      const t = e.target as HTMLElement;
-      if (linePop.current && !linePop.current.contains(t) && !t.closest('.matrix .axis')) setLine(null);
-    };
-    const y0 = scrollY;
-    const scroll = () => Math.abs(scrollY - y0) > 60 && setLine(null);
+    // The map fills the screen, so the list starts below the fold: bring its heading into view.
+    const t = setTimeout(() => lineBox.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && closeLine();
     addEventListener('keydown', k);
-    addEventListener('pointerdown', out);
-    addEventListener('scroll', scroll, { passive: true });
     return () => {
+      clearTimeout(t);
       removeEventListener('keydown', k);
-      removeEventListener('pointerdown', out);
-      removeEventListener('scroll', scroll);
     };
   }, [line]);
 
@@ -166,10 +157,7 @@ export default function Matrix({ apps, facets, sheets, go, onAdd }: Props) {
             <th className="corner mono">תחום / פעולה</th>
             {cols.map((ac) => (
               <th key={ac.value} scope="col" className={rowBy === ac.value ? 'sorted' : ''}>
-                <button className="axis" aria-pressed={rowBy === ac.value} onClick={(e) => {
-                    setRowBy((v) => (v === ac.value ? null : ac.value));
-                    openLine('col', ac.value, e.currentTarget);
-                  }} title={`${ac.question}. לחיצה פותחת את כל האפליקציות בעמודה וממיינת לפיה`}>
+                <button className="axis" aria-pressed={rowBy === ac.value} onClick={() => openLine('col', ac.value)} title={`${ac.question}. לחיצה מציגה מתחת למפה את כל האפליקציות בעמודה וממיינת לפיה`}>
                   {ac.label}
                 </button>
               </th>
@@ -180,10 +168,7 @@ export default function Matrix({ apps, facets, sheets, go, onAdd }: Props) {
           {rows.map((dm, i) => (
             <tr key={dm.value}>
               <th scope="row" className={colBy === dm.value ? 'sorted' : ''}>
-                <button className="axis" aria-pressed={colBy === dm.value} onClick={(e) => {
-                    setColBy((v) => (v === dm.value ? null : dm.value));
-                    openLine('row', dm.value, e.currentTarget);
-                  }} title="לחיצה פותחת את כל האפליקציות בשורה וממיינת לפיה">
+                <button className="axis" aria-pressed={colBy === dm.value} onClick={() => openLine('row', dm.value)} title="לחיצה מציגה מתחת למפה את כל האפליקציות בשורה וממיינת לפיה">
                   {dm.label}
                 </button>
               </th>
@@ -325,83 +310,59 @@ export default function Matrix({ apps, facets, sheets, go, onAdd }: Props) {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {line && (() => {
-          const isRow = line.kind === 'row';
-          const label = isRow ? domains.find((x) => x.value === line.value)?.label : actionOf(line.value as ActionValue)?.label;
-          const groups = (isRow ? cols.map((ac) => ({ key: ac.value, label: ac.label, list: cellApps(line.value, ac.value) }))
-            : rows.map((dm) => ({ key: dm.value, label: dm.label, list: cellApps(dm.value, line.value as ActionValue) }))).filter((g) => g.list.length);
-          const total = new Set(groups.flatMap((g) => g.list.map((x) => x.id))).size;
-          return (
-            <motion.div
-              ref={linePop}
-              key={`${line.kind}:${line.value}`}
-              className="cell-pop line-pop"
-              role="dialog"
-              aria-label={`${isRow ? 'שורה' : 'עמודה'}: ${label}`}
-              style={{
-                top: line.y,
-                left: Math.max(12, Math.min(line.x - 210, document.documentElement.clientWidth - 476)),
-                maxHeight: Math.min(680, line.room),
-                translate: line.above ? '0 -100%' : undefined,
-              }}
-              initial={{ opacity: 0, y: -6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -4, pointerEvents: 'none' }}
-              transition={{ duration: 0.16 }}
-            >
-              <div className="pop-head line-head">
-                <span className="mono dim">{isRow ? 'שורה' : 'עמודה'}</span>
-                <strong>{label}</strong>
-                <span className="mono">{total} אפליקציות</span>
-                <button className="line-x" onClick={() => setLine(null)} aria-label="סגירה">
-                  סגירה
-                </button>
-              </div>
-              {groups.length ? (
-                groups.map((g) => (
-                  <section key={g.key} className="line-group">
-                    <div className="line-group-head mono">
-                      {g.label} <span className="dim">{g.list.length}</span>
-                    </div>
-                    <ul className="pop-list">
-                      {g.list.map((x) => {
-                        const site = siteUrl(x);
-                        return (
-                          <li key={x.id}>
-                            {site ? (
-                              <a className="pop-name" href={site} target="_blank" rel="noopener noreferrer" title={site}>
-                                {x.name}
-                              </a>
-                            ) : (
-                              <button className="pop-name" onClick={() => go({ app: x.id })} title="אין קישור: דף האפליקציה בתיק">
-                                {x.name}
-                              </button>
-                            )}
-                            <button className="pop-sheet mono" onClick={() => go({ app: x.id })} title="דף האפליקציה בתיק">
-                              {sheets.get(x.id)}
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                ))
-              ) : (
-                <p className="mono dim pop-empty">עוד אין אפליקציות ב{isRow ? 'שורה' : 'עמודה'} הזו.</p>
-              )}
-              <div className="pop-foot">
-                <button className="link" onClick={() => go(isRow ? { domain: line.value, action: null, app: null } : { action: line.value as ActionValue, domain: null, app: null })}>
-                  סינון התיק ל{isRow ? 'שורה' : 'עמודה'}
-                </button>
+      {line && (() => {
+        const isRow = line.kind === 'row';
+        const label = isRow ? domains.find((x) => x.value === line.value)?.label : actionOf(line.value as ActionValue)?.label;
+        const groups = (isRow ? cols.map((ac) => ({ key: ac.value, label: ac.label, list: cellApps(line.value, ac.value) }))
+          : rows.map((dm) => ({ key: dm.value, label: dm.label, list: cellApps(dm.value, line.value as ActionValue) }))).filter((g) => g.list.length);
+        const total = new Set(groups.flatMap((g) => g.list.map((x) => x.id))).size;
+        return (
+          <motion.section
+            ref={lineBox}
+            key={`${line.kind}:${line.value}`}
+            className="line-below"
+            aria-label={`${isRow ? 'תחום' : 'פעולה'}: ${label}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.25 }}
+          >
+            <header className="line-head">
+              <span className="mono dim">{isRow ? 'תחום' : 'פעולה'}</span>
+              <strong>{label}</strong>
+              <span className="line-count">
+                <b>{total}</b> אפליקציות{groups.length > 1 ? `, ב-${groups.length} ${isRow ? 'פעולות' : 'תחומים'}` : ''}
+              </span>
+              <span className="line-actions">
                 <button className="link" onClick={() => onAdd(isRow ? { domain: line.value } : { action: line.value as ActionValue })}>
                   הוספת אפליקציה כאן
                 </button>
-              </div>
-            </motion.div>
-          );
-        })()}
-      </AnimatePresence>
+                <button className="link" onClick={() => go(isRow ? { domain: line.value, action: null, app: null } : { action: line.value as ActionValue, domain: null, app: null })}>
+                  סינון התיק ל{isRow ? 'תחום' : 'פעולה'}
+                </button>
+                <button className="line-x" onClick={closeLine}>
+                  סגירה
+                </button>
+              </span>
+            </header>
+            {groups.length ? (
+              groups.map((g) => (
+                <section key={g.key} className="line-group">
+                  <div className="line-group-head mono">
+                    {g.label} <span className="dim">{g.list.length}</span>
+                  </div>
+                  <div className="grid">
+                    {g.list.map((x, i) => (
+                      <AppCard key={x.id} app={x} sheet={sheets.get(x.id) ?? ''} category={g.label} onOpen={() => go({ app: x.id })} index={i} still />
+                    ))}
+                  </div>
+                </section>
+              ))
+            ) : (
+              <p className="dim">עוד אין אפליקציות ב{isRow ? 'תחום' : 'פעולה'} הזו.</p>
+            )}
+          </motion.section>
+        );
+      })()}
     </div>
   );
 }

@@ -347,6 +347,11 @@ site meta: `supabase/migrations/20261026_aoa_fill_texts.sql`.
   באותו הדף"): clicking a domain row or action column header opens a window on the map (`.line-pop`) listing every app in
   that line, grouped by the other axis, each name a direct link to the app plus its sheet number; the same click sorts the
   map by that line, a second click closes and restores. Never navigate away from the map on a header click.
+  UNDER THE TABLE, NOT A WINDOW (Anat, 2026-12-16: "כשאני אלחץ על מילה בעמודה או בשורה אתה תציג מתחת לטבלה את כל
+  האפליקציות של אותו נושא"): the floating `.line-pop` is gone. The header click shows `.line-below` under the map: the
+  topic's name, the count, and every app of the line as full cards (`AppCard still`), grouped by the other axis, with
+  "פתיחת האפליקציה" on each card; its heading is scrolled into view because the map fills the screen. "סגירה", a second
+  click or Escape closes it and restores the map order.
 - READING AT A GLANCE (Anat, 2026-10-26: "בעיה באדום פתרון בירוק"): meaning has a colour. Problem red (underline
   stroke), solution green (marker), description yellow marker; panels numbered 01 / 02 with "ולכן" between;
   numbers become figures, "label:" becomes a short heading, list lines become numbered steps; every card on the home
